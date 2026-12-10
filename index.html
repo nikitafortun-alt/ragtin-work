@@ -47,12 +47,14 @@
                 const res = await fetch(GAME_URL + "api/profile", { method: 'GET', mode: 'cors' });
                 
                 if (res.ok) {
-                    // Сервер жив!
+                    // Сервер жив! Перенаправляем в игру автоматически
                     icon.innerText = "🎉";
                     title.innerText = "Сервер онлайн!";
-                    text.innerText = "Нажми на кнопку ниже, чтобы начать играть.";
-                    btn.style.display = "block";
-                    status.innerText = "";
+                    text.innerText = "Загружаем игру...";
+                    status.innerText = "Переход...";
+                    
+                    // Автоматический переход в игру
+                    window.location.href = GAME_URL;
                 } else {
                     throw new Error("Ошибка сервера");
                 }
