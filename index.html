@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAGTIN | Тех.работы</title>
+    <title>RAGTIN | Загрузка</title>
     <style>
         body {
             background-color: #0f1115; color: #e8eaed;
@@ -11,19 +11,69 @@
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             height: 100vh; margin: 0; text-align: center;
         }
-        .icon { font-size: 64px; margin-bottom: 16px; }
+        .icon { font-size: 64px; margin-bottom: 16px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
         h1 { font-size: 24px; margin-bottom: 8px; }
         p { color: #8b93a1; font-size: 15px; line-height: 1.5; max-width: 300px; }
         button {
-            margin-top: 24px; padding: 12px 24px; border-radius: 12px; border: none;
-            background: #4f8cff; color: #fff; font-weight: 700; cursor: pointer;
+            margin-top: 24px; padding: 14px 28px; border-radius: 12px; border: none;
+            background: #4f8cff; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer;
+            transition: 0.2s;
         }
+        button:active { transform: scale(0.95); }
+        #status { margin-top: 16px; font-size: 13px; color: #ffd24a; }
     </style>
 </head>
 <body>
-    <div class="icon">🚧</div>
-    <h1>Технические работы</h1>
-    <p>Сервер временно недоступен. Мы уже чиним его! Пожалуйста, зайдите чуть позже. 🌙</p>
-    <button onclick="location.reload()">Обновить</button>
+    <div class="icon" id="mainIcon">🚧</div>
+    <h1 id="mainTitle">Проверка сервера...</h1>
+    <p id="mainText">Пожалуйста, подождите, мы проверяем соединение.</p>
+    <button id="playBtn" style="display:none;" onclick="goToGame()">🎮 Играть</button>
+    <div id="status"></div>
+
+    <script>
+        // Твоя ссылка на игру (ngrok)
+        const GAME_URL = "https://wake-ammonium-iciness.ngrok-free.dev/"; 
+        
+        async function checkServer() {
+            const icon = document.getElementById("mainIcon");
+            const title = document.getElementById("mainTitle");
+            const text = document.getElementById("mainText");
+            const btn = document.getElementById("playBtn");
+            const status = document.getElementById("status");
+
+            try {
+                // Стучимся в API профиля (он есть всегда, когда сервер запущен)
+                const res = await fetch(GAME_URL + "api/profile", { method: 'GET', mode: 'cors' });
+                
+                if (res.ok) {
+                    // Сервер жив!
+                    icon.innerText = "🎉";
+                    title.innerText = "Сервер онлайн!";
+                    text.innerText = "Нажми на кнопку ниже, чтобы начать играть.";
+                    btn.style.display = "block";
+                    status.innerText = "";
+                } else {
+                    throw new Error("Ошибка сервера");
+                }
+            } catch (e) {
+                // Сервер мертв
+                icon.innerText = "🚧";
+                title.innerText = "Технические работы";
+                text.innerText = "Сервер временно недоступен. Мы уже чиним его! Зайдите чуть позже.";
+                btn.style.display = "block";
+                btn.innerText = "🔄 Проверить снова";
+                btn.onclick = checkServer;
+                status.innerText = "Ошибка соединения: сервер выключен";
+            }
+        }
+
+        function goToGame() {
+            window.location.href = GAME_URL;
+        }
+
+        // Запускаем проверку при загрузке страницы
+        window.onload = checkServer;
+    </script>
 </body>
 </html>
