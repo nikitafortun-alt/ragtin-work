@@ -9,7 +9,7 @@
             background-color: #0f1115; color: #e8eaed;
             font-family: -apple-system, Roboto, sans-serif;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            height: 100vh; margin: 0; text-align: center;
+            height: 100vh; margin: 0; text-align: center; padding: 20px;
         }
         .icon { font-size: 64px; margin-bottom: 16px; animation: pulse 2s infinite; }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
@@ -32,9 +32,11 @@
     <div id="status"></div>
 
     <script>
-        // Твоя ссылка на игру (ngrok)
+        // ВАЖНО: Ссылка должна быть с / на конце!
         const GAME_URL = "https://wake-ammonium-iciness.ngrok-free.dev/"; 
         
+        let checkInterval = null;
+
         async function checkServer() {
             const icon = document.getElementById("mainIcon");
             const title = document.getElementById("mainTitle");
@@ -43,11 +45,14 @@
             const status = document.getElementById("status");
 
             try {
-                // Стучимся в API профиля (он есть всегда, когда сервер запущен)
-                const res = await fetch(GAME_URL + "api/profile", { method: 'GET', mode: 'cors' });
+                // Делаем запрос к API. Используем 'no-cors' не будем, чтобы видеть статус
+                const res = await fetch(GAME_URL + "api/prices", { 
+                    method: 'GET',
+                    headers: { 'ngrok-skip-browser-warning': 'true' }
+                });
                 
                 if (res.ok) {
-                    // Сервер жив! Перенаправляем в игру автоматически
+                    // Сервер жив!
                     icon.innerText = "🎉";
                     title.innerText = "Сервер онлайн!";
                     text.innerText = "Загружаем игру...";
@@ -56,7 +61,7 @@
                     // Автоматический переход в игру
                     window.location.href = GAME_URL;
                 } else {
-                    throw new Error("Ошибка сервера");
+                    throw new Error("Server error");
                 }
             } catch (e) {
                 // Сервер мертв
@@ -67,6 +72,11 @@
                 btn.innerText = "🔄 Проверить снова";
                 btn.onclick = checkServer;
                 status.innerText = "Ошибка соединения: сервер выключен";
+                
+                // Если сервер лежит, проверяем каждые 5 секунд
+                if (!checkInterval) {
+                    checkInterval = setInterval(checkServer, 5000);
+                }
             }
         }
 
